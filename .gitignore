@@ -1,0 +1,17 @@
+# Environment variables (rahasia lokal)
+.env
+.env.local
+.env.*.local
+
+# Arsip ZIP distribusi (tidak perlu di-track di Git)
+*.zip
+
+# Dependencies & logs
+node_modules/
+npm-debug.log*
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+*.tmp
+~$*.docx

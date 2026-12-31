@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodOrder — Sistem Pemesanan Makanan Online</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --border: #e5e7eb;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #ea580c, #f97316);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 8px 24px rgba(234, 88, 12, 0.18);
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.92rem;
+      opacity: 0.92;
+      margin-top: 4px;
+    }
+
+    .status-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background-color: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .badge.online {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge.offline {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    .status-meta {
+      font-size: 0.78rem;
+      opacity: 0.9;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 820px) {
+      .grid {
+        grid-template-columns: 360px 1fr;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background-color: #ffffff;
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
+    }
+
+    .summary-box {
+      background-color: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+    }
+
+    .summary-box strong {
+      font-size: 1.05rem;
+      color: var(--primary-hover);
+    }
+
+    button {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      background-color: #f3f4f6;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #e5e7eb;
+    }
+
+    .alert {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .alert.success {
+      display: block;
+      background-color: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .alert.error {
+      display: block;
+      background-color: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      background-color: #f9fafb;
+    }
+
+    tbody tr:hover {
+      background-color: #fafafa;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>FoodOrder</h1>
+        <p>Sistem Pemesanan Makanan Online — Multi-Container Docker Compose (Kelompok 3)</p>
+      </div>
+      <div class="status-box">
+        <span id="health-badge" class="badge">
+          <span class="dot"></span>
+          <span id="health-text">Memeriksa koneksi...</span>
+        </span>
+        <span id="health-time" class="status-meta">Backend &amp; PostgreSQL</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-header">
+          <h2>Buat Pesanan Baru</h2>
+        </div>
+
+        <form id="order-form">
+          <div class="form-group">
+            <label for="nama-pelanggan">Nama Pelanggan</label>
+            <input
+              type="text"
+              id="nama-pelanggan"
+              name="nama_pelanggan"
+              placeholder="Contoh: Budi Santoso"
+              maxlength="100"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="menu-select">Pilihan Menu</label>
+            <select id="menu-select" name="menu_id" required>
+              <option value="">Memuat daftar menu...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="jumlah-input">Jumlah Porsi</label>
+            <input
+              type="number"
+              id="jumlah-input"
+              name="jumlah"
+              min="1"
+              value="1"
+              required
+            />
+          </div>
+
+          <div class="summary-box">
+            <span>Estimasi Total</span>
+            <strong id="estimasi-total">Rp 0</strong>
+          </div>
+
+          <button type="submit" id="submit-btn">Kirim Pesanan</button>
+          <div id="form-alert" class="alert" role="alert"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Riwayat Pesanan</h2>
+          <button type="button" id="refresh-btn" class="btn-secondary">Muat Ulang</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Pelanggan</th>
+                <th>Menu</th>
+                <th class="text-right">Qty</th>
+                <th class="text-right">Total</th>
+                <th>Waktu</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody">
+              <tr>
+                <td colspan="6" class="empty-state">Memuat riwayat pesanan...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      Arsitektur: Nginx (foodorder-web) &rarr; Node.js Express (foodorder-backend) &rarr; PostgreSQL 16 (foodorder-db) pada jaringan <strong>foodorder-net</strong>
+    </footer>
+  </div>
+
+  <script>
+    const healthBadge = document.getElementById('health-badge');
+    const healthText = document.getElementById('health-text');
+    const healthTime = document.getElementById('health-time');
+    const menuSelect = document.getElementById('menu-select');
+    const jumlahInput = document.getElementById('jumlah-input');
+    const estimasiTotal = document.getElementById('estimasi-total');
+    const orderForm = document.getElementById('order-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const formAlert = document.getElementById('form-alert');
+    const ordersTbody = document.getElementById('orders-tbody');
+    const refreshBtn = document.getElementById('refresh-btn');
+
+    let menuMap = new Map();
+
+    function formatRupiah(angka) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        maximumFractionDigits: 0,
+      }).format(Number(angka) || 0);
+    }
+
+    function formatTanggal(isoString) {
+      if (!isoString) return '-';
+      const date = new Date(isoString);
+      return date.toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showAlert(message, type) {
+      formAlert.textContent = message;
+      formAlert.className = `alert ${type}`;
+    }
+
+    function updateEstimasi() {
+      const selectedId = Number(menuSelect.value);
+      const qty = Math.max(0, parseInt(jumlahInput.value, 10) || 0);
+      const item = menuMap.get(selectedId);
+      const total = item ? item.harga * qty : 0;
+      estimasiTotal.textContent = formatRupiah(total);
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        if (res.ok && data.status === 'ok') {
+          healthBadge.className = 'badge online';
+          healthText.textContent = 'Backend & Database Terhubung';
+          healthTime.textContent = `Waktu DB: ${formatTanggal(data.waktu_server)}`;
+        } else {
+          throw new Error(data.error || 'Koneksi bermasalah');
+        }
+      } catch (err) {
+        healthBadge.className = 'badge offline';
+        healthText.textContent = 'Koneksi Terputus';
+        healthTime.textContent = 'Gagal menghubungi /api/health';
+      }
+    }
+
+    async function loadMenu() {
+      try {
+        const res = await fetch('/api/menu');
+        if (!res.ok) throw new Error('Gagal memuat menu');
+        const items = await res.json();
+
+        menuMap.clear();
+        menuSelect.innerHTML = '';
+
+        if (!items.length) {
+          menuSelect.innerHTML = '<option value="">Belum ada menu tersedia</option>';
+          return;
+        }
+
+        items.forEach((item) => {
+          menuMap.set(item.id, item);
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = `${item.nama} — ${formatRupiah(item.harga)}`;
+          menuSelect.appendChild(opt);
+        });
+
+        updateEstimasi();
+      } catch (err) {
+        menuSelect.innerHTML = '<option value="">Gagal memuat daftar menu</option>';
+      }
+    }
+
+    async function loadOrders() {
+      try {
+        const res = await fetch('/api/orders');
+        if (!res.ok) throw new Error('Gagal memuat pesanan');
+        const orders = await res.json();
+
+        if (!orders.length) {
+          ordersTbody.innerHTML =
+            '<tr><td colspan="6" class="empty-state">Belum ada pesanan yang tercatat.</td></tr>';
+          return;
+        }
+
+        ordersTbody.innerHTML = orders
+          .map(
+            (o) => `
+              <tr>
+                <td>${escapeHtml(o.id)}</td>
+                <td>${escapeHtml(o.nama_pelanggan)}</td>
+                <td>${escapeHtml(o.nama_menu)}</td>
+                <td class="text-right">${escapeHtml(o.jumlah)}</td>
+                <td class="text-right"><strong>${escapeHtml(formatRupiah(o.total_harga))}</strong></td>
+                <td>${escapeHtml(formatTanggal(o.created_at))}</td>
+              </tr>
+            `
+          )
+          .join('');
+      } catch (err) {
+        ordersTbody.innerHTML =
+          '<tr><td colspan="6" class="empty-state">Gagal memuat riwayat pesanan dari server.</td></tr>';
+      }
+    }
+
+    orderForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formAlert.className = 'alert';
+
+      const namaPelanggan = document.getElementById('nama-pelanggan').value.trim();
+      const menuId = parseInt(menuSelect.value, 10);
+      const jumlah = parseInt(jumlahInput.value, 10);
+
+      if (!namaPelanggan || !menuId || !jumlah || jumlah < 1) {
+        showAlert('Mohon lengkapi seluruh kolom pesanan dengan benar.', 'error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Mengirim...';
+
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nama_pelanggan: namaPelanggan,
+            menu_id: menuId,
+            jumlah: jumlah,
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Gagal membuat pesanan.');
+        }
+
+        showAlert(
+          `Pesanan #${data.id} atas nama ${data.nama_pelanggan} berhasil disimpan (${formatRupiah(data.total_harga)}).`,
+          'success'
+        );
+        document.getElementById('nama-pelanggan').value = '';
+        jumlahInput.value = '1';
+        updateEstimasi();
+        await loadOrders();
+      } catch (err) {
+        showAlert(err.message || 'Terjadi kesalahan saat mengirim pesanan.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Kirim Pesanan';
+      }
+    });
+
+    menuSelect.addEventListener('change', updateEstimasi);
+    jumlahInput.addEventListener('input', updateEstimasi);
+    refreshBtn.addEventListener('click', () => {
+      checkHealth();
+      loadOrders();
+    });
+
+    // Inisialisasi saat halaman dibuka
+    checkHealth();
+    loadMenu();
+    loadOrders();
+    setInterval(checkHealth, 15000);
+  </script>
+</body>
+</html>

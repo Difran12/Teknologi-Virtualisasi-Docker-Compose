@@ -1,0 +1,13 @@
+{
+  "name": "foodorder-backend",
+  "version": "1.0.0",
+  "description": "Backend REST API untuk Sistem Pemesanan Makanan Online (FoodOrder) - Kelompok 3",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}
